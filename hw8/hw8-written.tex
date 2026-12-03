@@ -1,0 +1,173 @@
+\documentclass[11pt]{article}
+\pagestyle{empty}
+
+\setlength{\topmargin}{-.75in}
+\setlength{\textheight}{9.2in}
+\setlength{\oddsidemargin}{-.25in}
+\setlength{\evensidemargin}{-.25in}
+\setlength{\textwidth}{6.75in}
+\setlength{\parskip}{4pt}
+
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amsthm}
+\usepackage{amssymb}
+\usepackage{latexsym}
+\usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{mathtools}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{tikz-cd}
+\usepackage{soul}
+\usepackage[makeroom]{cancel}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{setspace}
+
+\renewcommand{\baselinestretch}{1.15} 
+\DeclarePairedDelimiter\ceil{\lceil}{\rceil}
+\DeclareMathOperator*{\argmin}{arg\,min} % thin space, limits underneath in displays
+
+\def\im{\mathrm{im}}
+\def\H{\mathbf{H}}
+\def\qbar{\overline{q}}
+\def\SO{\mathrm{SO}}
+\def\OO{\mathrm{O}}
+\def\ZZ{\mathrm{Z}}
+\def\C{\mathbb{C}}
+\def\E{\mathbb{E}}
+\def\R{\mathbb{R}}
+\def\Q{\mathbb{Q}}
+\def\Z{\mathbb{Z}}
+\def\N{\mathbb{N}}
+\def\F{\mathcal{F}}
+\def\D{\mathcal{D}}
+\def\RO{\mathrm{RO}}
+\def\vv{\mathbf{v}}
+\def\ra{\rightarrow}
+\let\biarrow\LLeftrightarrow
+\def\z{\zeta}
+\def\a{\alpha}
+\def\l{\lambda}
+\def\b{\beta}
+\def\t{\theta}
+\def\x{\times}
+\def\se{\subseteq}
+\def\stab{\text{stab}}
+\def\Nm{\text{Nm}}
+\def\cts{C^{0}}
+\def\End{\text{End}}
+\def\Cont{\text{Cont}}
+\def\dt{\frac{d}{dt}}
+\def\pa{\partial}
+\def\ra{\rightarrow}
+\def\Ra{\Rightarrow}
+\let\biarrow\Leftrightarrow
+
+\DeclareMathOperator{\Tr}{Tr}
+\newcommand{\mycomment}[1]{}
+\newcommand{\LL}{\mathcal{L}}
+\newcommand{\dydx}[2]{\frac{\partial{#1}}{\partial{#2}}}
+\def\dt{\frac{d}{dt}}
+\newcommand{\qit}{\Dot{q_i}}
+\newcommand{\qot}{\Dot{q}}
+\def\bij{\xrightarrow{\sim}}
+
+\theoremstyle{plain}
+\newtheorem{problem}{Problem}
+
+\theoremstyle{definition}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{definition}{Definition}[section]
+\newtheorem{claim}{Claim}[section]
+\newtheorem{question}{Question}[section]
+\newtheorem{recall}{Recall}[theorem]
+\newtheorem{observation}{Observation}[section]
+\newtheorem{example}{Example}[section]
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}{Proposition}[section]
+
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newenvironment{Proof}[1][\it{\\Proof}]{\textbf{#1. } }{$\square$}
+
+\theoremstyle{definition}
+
+
+\newenvironment{solution}[1][\it{\\Solution}]{\textbf{#1. } }{$\square$}
+
+\def\Out{\mathrm{Out}}
+\begin{document}
+
+\noindent TTIC 31020 \hfill Homework 8 - Written \\
+Sam Fine (\today)
+
+\hrulefill
+
+\begin{enumerate}[label=\Roman*.]
+    
+    %question 1
+    \item \textbf{ Feature Selection } \\
+    %1
+ \begin{enumerate}
+    \item %a
+    \begin{solution}
+    We are given $y = \frac{3}{\sqrt{10}}x_{100} + \frac{1}{\sqrt{10}}x_1$, where $x \sim \mathcal{N}(0,\Sigma)$ and $\Sigma$ is given by 
+        \begin{align}
+        \Sigma =    \begin{bmatrix}
+            1 & 0 & 0 & \cdots & 0 \\
+            0 & 1 & 0.9 & \cdots & 0.9 \\
+            0 & 0.9 & 1 & \cdots & 0.9 \\
+            \vdots \\
+            0 & 0.9 & 0.9 & \vdots & 1
+            \end{bmatrix} \in \R^{100 \times 100}
+        \end{align}
+
+    \begin{enumerate}
+        \item[i.] Optimal Feature Selection \\
+        The optimal feature selection is trivially given by $x_1$ and $x_{100}$
+        \item[ii.]Greedy Feature Selection
+        The greedy selection is given by 
+        \begin{align}
+            I_{k+1} = \argmin_I \min_{\text{supp}(w)\subset I}  L_S(w) \text{ s.t. } I_k  \subset I, |I|= k + 1 
+        \end{align}
+        Therefore, 
+        \item[iii.]$\ell_1$ norm relaxation
+        \item[iv.]Filter-by-Correlation
+    \end{enumerate}
+    \end{solution}
+    \item %b
+    \begin{solution}
+    Now we consider the case where $x_1 = z_1, y= z_2, x_2 = z_1 + 0.0001\cdot z_2$ for $i \in \{ 3, 4, \dots, 100 \}$, where $z \sim \mathcal{N}(0,I)$.
+    \begin{enumerate}
+        \item[i.] Optimal Feature Selection
+        \item[ii.]Greedy Feature Selection
+        \item[iii.]$\ell_1$ norm relaxation
+        \item[iv.]Filter-by-Correlation
+    \end{enumerate}
+
+
+    \end{solution}
+    \end{enumerate}
+
+
+    \item \textbf{ Boosting as Coordinate Descent  } \\
+    \begin{enumerate}
+        \item % a
+        \begin{solution}
+
+        \end{solution}
+
+        \item % b
+        \begin{solution}
+        \end{solution}
+
+    \end{enumerate}     
+
+    \end{enumerate}
+
+\end{document}

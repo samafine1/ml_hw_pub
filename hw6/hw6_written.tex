@@ -1,0 +1,368 @@
+\documentclass[11pt]{article}
+\pagestyle{empty}
+
+\setlength{\topmargin}{-.75in}
+\setlength{\textheight}{9.2in}
+\setlength{\oddsidemargin}{-.25in}
+\setlength{\evensidemargin}{-.25in}
+\setlength{\textwidth}{6.75in}
+\setlength{\parskip}{4pt}
+
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amsthm}
+\usepackage{amssymb}
+\usepackage{latexsym}
+\usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{mathtools}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{tikz-cd}
+\usepackage{soul}
+\usepackage[makeroom]{cancel}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{setspace}
+\usepackage{mathpazo}
+\usepackage{dsfont}
+
+% \usepackage{fontspec}
+% \usepackage[greek]{babel}
+
+
+\renewcommand{\baselinestretch}{1.15} 
+\DeclarePairedDelimiter\ceil{\lceil}{\rceil}
+\DeclareMathOperator{\diag}{diag}
+
+\def\im{\mathrm{im}}
+\def\H{\mathbf{H}}
+\def\qbar{\overline{q}}
+\def\SO{\mathrm{SO}}
+\def\OO{\mathrm{O}}
+\def\ZZ{\mathrm{Z}}
+\def\C{\mathbb{C}}
+\def\E{\mathbb{E}}
+\def\R{\mathbb{R}}
+\def\Q{\mathbb{Q}}
+\def\Z{\mathbb{Z}}
+\def\N{\mathbb{N}}
+\def\F{\mathcal{F}}
+\def\D{\mathcal{D}}
+\def\RO{\mathrm{RO}}
+\def\vv{\mathbf{v}}
+\def\1{\mathds{1}}
+\def\vu{\varUpsilon}
+\def\ra{\rightarrow}
+\let\biarrow\LLeftrightarrow
+\def\z{\zeta}
+\def\a{\alpha}
+\def\l{\lambda}
+\def\b{\beta}
+\def\t{\theta}
+\def\x{\times}
+\def\se{\subseteq}
+\def\stab{\text{stab}}
+\def\Nm{\text{Nm}}
+\def\cts{C^{0}}
+\def\End{\text{End}}
+\def\Cont{\text{Cont}}
+\def\dt{\frac{d}{dt}}
+\def\pa{\partial}
+\def\ra{\rightarrow}
+\def\Ra{\Rightarrow}
+\let\biarrow\Leftrightarrow
+
+\DeclareMathOperator{\Tr}{Tr}
+\newcommand{\mycomment}[1]{}
+\newcommand{\LL}{\mathcal{L}}
+\newcommand{\dydx}[2]{\frac{\partial{#1}}{\partial{#2}}}
+\def\dt{\frac{d}{dt}}
+\newcommand{\qit}{\Dot{q_i}}
+\newcommand{\qot}{\Dot{q}}
+\def\bij{\xrightarrow{\sim}}
+
+\theoremstyle{plain}
+\newtheorem{problem}{Problem}
+
+\theoremstyle{definition}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{definition}{Definition}[section]
+\newtheorem{claim}{Claim}[section]
+\newtheorem{question}{Question}[section]
+\newtheorem{recall}{Recall}[theorem]
+\newtheorem{observation}{Observation}[section]
+\newtheorem{example}{Example}[section]
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}{Proposition}[section]
+
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newenvironment{Proof}[1][\it{\\Proof}]{\textbf{#1. } }{$\square$}
+
+\theoremstyle{definition}
+
+
+\newenvironment{solution}[1][\it{\\Solution}]{\textbf{#1. } }{$\square$}
+
+\def\Out{\mathrm{Out}}
+%\setmainfont[Ligatures=TeX]{Tinos Regular}
+\begin{document}
+
+\noindent TTIC 31020 \hfill Homework 6 - Written \\
+Sam Fine (\today)
+
+\hrulefill
+
+\begin{enumerate}[label=\Roman*.]
+    
+    %question 1
+    \item \textbf{ Gaussian Mixtures } \\
+    %1
+ \begin{enumerate}
+     \item %a
+    \begin{solution}
+        Our unknown parameters are $\theta = \{ p_+, \mu_- , \mu_+ , \diag {\Sigma_- }, \diag {\Sigma_+ } \}$. 
+        
+        First we determine the log likelihood of the probability of the training set. We take the indicator function to be $\1_{y_i=1} = (1+y_i)/2$ and $\1_{y_i=-1} = (1-y_i)/2$. We find
+        \begin{align}
+            L(S, \theta) &= \log[\Pr[S=(x_1, y_1), \dots , (x_m, y_m)]]= \log[\prod_{i=1}^m \Pr((x_i,y_i))] \\
+            &= \log [\prod_{i=1}^m \Pr(y_i) \Pr(x_i | y_i)] \\
+            &= \log[ \prod_{i=1}^m p_{+}^{\1_{y_i=1}}(1-p_+)^{\1_{y_i=-1}} \N(\mu_y, \Sigma_{\vu} ) ] \\
+            &= \log[ p_{+}^{\sum_{i=1}^m \1_{y_i=1}}(1-p_+)^{\sum_{i=1}^m \1_{y_i=-1}} \N(\mu_y, \Sigma_{\vu} ) ] \\
+            &= \log[ p_{+}^{\sum_{i=1}^m \1_{y_i=1}}(1-p_+)^{\sum_{i=1}^m \1_{y_i=-1}} \prod_{i=1}^m \frac{1}{(2\pi)^{d/2} \sqrt{ |\Sigma_{y_i} |}} \exp (-\frac{1}{2}(x- \mu_{y_i})^T \Sigma_{y_i}^{-1}(x_i-\mu_{y_i}))] \\
+            &=   \sum_{i=1}^m (\1_{y_i=1} )\log(p_+) + \sum_{i=1}^m (\1_{y_i=-1}) \log (1-p_+)  \\ &
+            + \sum_{i=1}^m - \frac{1}{2}(x_i- \mu_{y_i})^T \Sigma_{y_i}^{-1}(x_i-\mu_{y_i})) \log (\frac{1}{(2\pi)^{d/2} \sqrt{ |\Sigma_{y_i} |}}) 
+        \end{align}
+        \begin{enumerate}
+            \item $p_+$ is the probability of a positive sample. We then take the derivative of the log likelihood w.r.t. $p_+$ and set it to 0, which yields
+            \begin{align}
+            0 &= \frac{d}{d p_+} [ \sum_{i=1}^m (\1_{y_i=1} )\log(p_+) + \sum_{i=1}^m (\1_{y_i=-1}) \log (1-p_+) ] \\
+             &= \sum_{i=1}^m (\1_{y_i=+1}) \frac{1}{p_+} - \sum_{i=1}^m (\1_{y_i=-1}) \frac{1}{1-p_+} \\
+              &= \sum_{i=1}^m (\1_{y_i=+1})- p_+ ( \sum_{i=1}^m (\1_{y_i=+1}) +  \sum_{i=1}^m (\1_{y_i=-1})) \\
+             p_+ &= \frac{\sum_{i=1}^m (\1_{y_i=+1})}{( \sum_{i=1}^m (\1_{y_i=+1}) +  \sum_{i=1}^m (\1_{y_i=-1}))}  \\
+             p_+ &= \sum_{i=1}^m \frac{ \1_{y_i=+1}}{ \1_{y_i=+1} + \1_{y_i=-1}} \\
+             \hat{p}_+ &= \frac{1}{2} + \frac{1}{m}\sum_{i=1}^m (\1_{y_i=+1})
+            \end{align}
+            \item To find, $\mu_+, \mu_-$, we use the log likelihood found above
+            \begin{align}
+                L(S,\theta) &= \sum_{i=1}^m (\1_{y_i=1} )\log(p_+) + \sum_{i=1}^m (\1_{y_i=-1}) \log (1-p_+)  \\ &
+            + \sum_{i=1}^m - \frac{1}{2}(x_i- \mu_{y_i})^T \Sigma_{y_i}^{-1}(x_i-\mu_{y_i})) \log (\frac{1}{(2\pi)^{d/2} \sqrt{ |\Sigma_{y_i} |}}) 
+            \end{align}
+            Since the covariance is assumed diagonal, we can compute the MLE by taking the derivative of the log likelihood function with respect to $\mu_+$ and $\mu_-$, and setting it to $0$:
+            \begin{align}
+                0 &= \frac{d}{d \mu_+} [\sum_{i=1}^m \1_{[y_i = +1]} \log p_+ + \1_{[y_i = -1]} \log (1 - p_+)] \\
+                &+ \sum_{i=1}^m \log (\frac{1}{(2\pi)^{d/2} \sqrt{ |\Sigma |}} \exp (-\frac{1}{2}(x_i- \mu_+)^T \Sigma^{-1}(x_i-\mu_+)))] \\
+                &= \frac{d}{d \mu_+}  [\log (\frac{1}{(2\pi)^{d/2} \sqrt{ |\Sigma |}} ) \sum_{i \text{ s.t. } y_i = +1}  (-\frac{1}{2}(x_i- \mu_+)^T \Sigma^{-1}(x_i-\mu_+)) ]  \\       
+                &= \log (\frac{1}{(2\pi)^{d/2} \sqrt{ |\Sigma |}} ) \sum_{i \text{ s.t. } y_i = +1} \frac{d}{d \mu_+} (-\frac{1}{2}(x_i- \mu_+)^T \Sigma^{-1}(x_i-\mu_+))
+            \end{align}
+            We now compute that 
+            \begin{align}
+                0 &=  \sum_{i \text{ s.t. } y_i = +1} \frac{d}{d \mu_+} (x_i- \mu_+)^T \Sigma^{-1}(x_i-\mu_+) 
+            \end{align}
+            Since $\Sigma$ is positive semi-definite, the vector $\frac{d}{d \mu_+}(x_i- \mu_+)$ must be $0$. Therefore,
+            \begin{align}
+                0 &= \sum_{i \text{ s.t. } y_i = +1} \frac{d}{d \mu_+} (x_i - \mu_+)^2 \\
+                \hat{\mu}_+ &= \sum_{i \text{ s.t. } y_i = +1} x_i 
+            \end{align}
+            Likewise for $\mu_-$ we find 
+            \begin{equation}
+                \hat{\mu}_- = \sum_{i \text{ s.t. } y_i = -1} x_i 
+            \end{equation}
+
+            \item In the cases of $\Sigma_+$ and $\Sigma_-$ we thankfully rely on the fact that $\Sigma$ is diagonal,
+            \begin{align}
+                L(S,\Sigma_+) &= \sum_{i=1}^m -\frac{1}{2}(x_i- \mu_+)^T \Sigma_+^{-1}(x_i-\mu_+) \\
+                0 &= \frac{d L}{d\Sigma_+^{-1}} = \sum_{i=1}^m  (x_i - \mu_+)^T(x_i - \mu_+) \Sigma_+^{-1} \\
+                \hat{\Sigma}_+ &= \frac{1}{m} \sum_{i=1}^m (x_i - \mu_+)(x_i - \mu_+)^T
+            \end{align}
+            Likewise,
+            \begin{equation}
+                \hat{\Sigma}_- = \sum_{i \text{ s.t. } y_i = -1} (x_i - \mu_+)(x_i - \mu_+)^T
+            \end{equation}
+            This makes sense since the MLE for the covariance should be the average of the outer products of the deviations of the training data from the mean. Having solved this problem as rigorously as possible, it is apposite to remark that if we take the indicator function to simply map $y_i = +1$ to $1$ and $y_{i} = -1$ to $0$, then, by Equation 24.1\footnote{Understanding Machine Learning, pg 343}, the average number of $+1$’s in the training data is an unbiased estimator for $p_+$, so given
+        \begin{equation}
+        \1 \coloneqq 
+            \begin{cases}
+            1 & \text{if } y_i = +1\\
+            0 & \text{if } y_i = -1
+            \end{cases}
+        \end{equation}
+        we have that
+        \begin{align}
+            \hat{p}_+ = \frac{1}{m} \sum_{i=1}^m \1_{[y_i = +1]}
+        \end{align}
+        Likewise, we know sample mean is the MLE for the true mean so 
+        \begin{align}
+            \hat{\mu}_+ &= \frac{\sum_{i=1}^m \1_{[y_i=+1]} x_i }{\sum_{i=1}^m \1_{[y_i=+1]}} \\
+            \hat{\mu}_- &= \frac{\sum_{i=1}^m \1_{[y_i=-1]} x_i }{\sum_{i=1}^m \1_{[y_i=-1]}}.
+        \end{align}
+        Finally, due to the fact that $\Sigma$ is diagonal, the MLE for the covariance should be the average of the outer products of the deviations of the training data from the mean as previously remarked, we can express the MLE in terms of the diagonal elements to find 
+        \begin{align}
+            \hat{\Sigma}_+ &= \diag(\frac{1}{\sum_{i=1}^m \1_{[y_i=+1]} }\sum_{i \text{ s.t. } y_i = +1} (x_i - \mu_+)^2 ) \\
+            \hat{\Sigma}_- &= \diag(\frac{1}{\sum_{i=1}^m \1_{[y_i=-1]} }\sum_{i \text{ s.t. } y_i = -1} (x_i - \mu_-)^2 )
+        \end{align} 
+        \end{enumerate}
+    \end{solution}
+    
+    \item %b
+
+    \begin{solution}
+    To compute the posterior, we must find $\eta(x) = P(\varUpsilon = 1|x)$. To begin, we can decompose the posterior using Bayes' Rule and then simplify. 
+    \begin{align}
+        P(\vu = 1 | x) &= \frac{P(x | \vu = 1) P(\vu = +1)}{P(x)} \\
+        &= \frac{P(x | \vu = 1) p_+}{P(x)} \\
+        &= \frac{\N (\mu_+, \Sigma_+ )  p_+}{P(x)} \\
+        &= \frac{\N (\mu_+, \Sigma_+ )  p_+}{P(x|\vu = +1)p_+ + P(x|\vu = -1)(1-p_+)} \\
+        &= \frac{\N (\mu_+, \Sigma_+ )  p_+}{\N (\mu_+, \Sigma_+ ) p_+ + \N (\mu_-, \Sigma_- )(1-p_+)} 
+    \end{align}
+    Plugging in the values form part a, we find
+    \begin{align}
+        P(\varUpsilon | x ) &= \prod_{i=1}^m \frac{1}{(2\pi)^{d/2} \sqrt{ |\Sigma_+ |}} \exp (-\frac{1}{2}(x- \mu_+)^T \Sigma_{y_i}^{-1}(x_i-\mu_+))  p_+ \\
+        &/ [(\prod_{i=1}^m \frac{1}{(2\pi)^{d/2} \sqrt{ |\Sigma_+ |}} \exp (-\frac{1}{2}(x- \mu_+)^T \Sigma_+^{-1}(x_i-\mu_+))) p_+ \\
+        &+ (\prod_{i=1}^m \frac{1}{(2\pi)^{d/2} \sqrt{ |\Sigma_- |}} \exp (-\frac{1}{2}(x- \mu_-)^T \Sigma_-^{-1}(x_i-\mu_-)))(1-p_+)]
+    \end{align}
+     Note that we have the form of $r(x)$ given in the slides as $r(x)= \log \frac{P(x|+)P(+)}{P(X|-)P(-)}$. We can substitute the values found in part a into the above expression and simplify:
+    \begin{align}
+    r(x) &= \log \frac{P(x|+)P(+)}{P(X|-)P(-)} \\
+    &= \log \frac{\N (\mu_+, \Sigma_+ ) p_+}{\N (\mu_-, \Sigma_- ) (1-p_+)} \\
+    &= \log \frac{\frac{1}{ \sqrt{ |\Sigma_+ |}} \exp (-\frac{1}{2}(x- \mu_{+})^T \Sigma_{+}^{-1}(x-\mu_{+})) p_+ }{\frac{1}{ \sqrt{ |\Sigma_{-} |}} \exp (-\frac{1}{2}(x- \mu_{-})^T \Sigma_{-}^{-1}(x-\mu_{-})) (1-p_+) } \\
+    &= \frac{1}{2} \log ( \frac{  |\Sigma_- |}{ |\Sigma_{+} | }) + \log(\frac{p_+}{1-p_+}) \\
+    &-\frac12(x-\mu_+)^\top\Sigma_+^{-1}(x-\mu_+) +\frac12(x-\mu_-)^\top\Sigma_-^{-1}(x-\mu_-).
+    \end{align}
+       
+     The Bayes predictor is the function:
+     \begin{align}
+         h(x) = \begin{cases}
+                +1 & \text{if } r(x) \geq 0\\
+                -1 & \text{if } r(x) \leq 0
+                \end{cases}
+    \end{align}
+
+    \end{solution}
+    \item % c
+
+    \begin{solution}
+    Since $r(x)$ as defined above can be grouped into constant, linear, and quadratic terms, we can define the feature map of $\phi(x) = [1, x_1, \dots, x_d, x_1^2,\dots, x_d^2]$. This gives $D = 2d+1$. Thus, we have 
+    \begin{align}
+        r(x) &= \langle w , \phi (x) \rangle \\
+        r(x) &= w_0 + \sum_{i=1}^d w_i x_i + \sum_{i=1}^d w_{d+i} x_i^2
+    \end{align}
+    where 
+    \begin{align}
+        w_0 &= \log(\frac{p_+}{1-p_+}) - \frac{1}{2}(\mu_+^T\Sigma_+^{-1}\mu_+ - \mu_-^T\Sigma_-^{-1}\mu_-) \\
+        w_i &= \mu_{+,i}\Sigma_{+,ii}^{-1} - \mu_{-,i}\Sigma_{-,ii}^{-1} \quad \text{for } i=1,\ldots,d \\
+        w_{d+i} &= -\frac{1}{2}(\Sigma_{+,ii}^{-1} - \Sigma_{-,ii}^{-1}) \quad \text{for } i=1,\ldots,d
+    \end{align}
+    \end{solution}
+
+    \item % d
+
+    \begin{solution}
+        For simplicity, we take the mean $\mu_- = 0$ and $\Sigma_- = $ the identity function. To identify $\mu_+$ and $\Sigma_+$, we note that for each \(i=1,\dots,d\), the linear coefficient must satisfy
+\begin{equation}
+    w_i=\frac{\mu_{+,i}}{\Sigma_{+,ii}}- \frac{\mu_{-,i}}{\Sigma_{-,ii}}
+=\mu_{+,i}\Sigma_{+,ii}-\mu_{-,i}\,(\Sigma_{+,ii}+2w_{d+i}).
+\end{equation}
+since $\mu_- = 0$, it follows that
+\begin{align}
+w_i &=-\mu_{+,i}\,(\Sigma_{+,ii}+2w_{d+i}) \\
+\Rightarrow  \mu_{+,i} &=-\frac{w_i}{\Sigma_{+,ii}+2w_{d+i}}
+\end{align}
+        The constant term is
+\begin{equation}
+w_0 = \log(\frac{p_+}{1-p_+}) - \frac{1}{2}(\mu_+^T\Sigma_+^{-1}\mu_+ - \mu_-^T\Sigma_-^{-1}\mu_-)
+\end{equation}
+
+Since \(\mu_{+,i}=0\) and
+\[
+\log\frac{\sigma_{+,i}^2}{\sigma_{-,i}^2}=\log\frac{1/\Sigma_{+,ii}}{1/(\Sigma_{+,ii}+2w_{d+i})}
+=\log\frac{\Sigma_{+,ii}+2w_{d+i}}{\Sigma_{+,ii}},
+\]
+and
+\[
+\frac{\mu_{+,i}^2}{\sigma_{+,i}^2}-\frac{\mu_{-,i}^2}{\sigma_{-,i}^2}
+=0-\frac{w_i^2}{\Sigma_{+,ii}+2w_{d+i}},
+\]
+we obtain
+\begin{equation}
+w_0=\log\frac{p_+}{1-p_+}-\frac12\sum_{i=1}^d\log\frac{\Sigma_{+,ii}+2w_{d+i}}{\Sigma_{+,ii}}
++\frac12\sum_{i=1}^d\frac{w_i^2}{\Sigma_{+,ii}+2w_{d+i}}.
+\end{equation}
+Thus, we can choose
+\begin{align}
+    \log\frac{p_+}{1-p_+} &= w_0+\frac12\sum_{i=1}^d [\log\frac{\Sigma_{+,ii}+2w_{d+i}}{\Sigma_{+,ii}}-\frac{w_i^2}{\Sigma_{+,ii}+2w_{d+i}}],
+\end{align}
+
+or equivalently,
+\[
+p_+ = \frac{\exp\Bigl(w_0+\frac12\sum_{i=1}^d\Bigl[\log\frac{\Sigma_{+,ii}+2w_{d+i}}{\Sigma_{+,ii}}-\frac{w_i^2}{\Sigma_{+,ii}+2w_{d+i}}\Bigr]\Bigr)}{1+\exp\Bigl(w_0+\frac12\sum_{i=1}^d\Bigl[\log\frac{\Sigma_{+,ii}+2w_{d+i}}{\Sigma_{+,ii}}-\frac{w_i^2}{\Sigma_{+,ii}+2w_{d+i}}\Bigr]\Bigr)}.
+\]
+
+    \end{solution}
+
+    \item % e
+
+    \begin{solution}
+    The boundaries of the predictors are given by axis aligned conic sections. The conic sections are a result of the parabolic terms in the feature map allowing for ellipsoids for hyperbolas. However, since there are no cross terms, they must all be axis-aligned, and cannot be rotated.  
+    \end{solution}
+
+    \end{enumerate}
+
+
+    \item \textbf{ Modeling Text Documents  } \\
+    \begin{enumerate}
+        \item % a
+        \begin{solution}
+        the number of 
+        \end{solution}
+        \item % b
+        \begin{solution}
+        \end{solution}
+
+        \item % c
+        \begin{solution}
+        the number of words indict +1
+        \end{solution}
+
+    \end{enumerate}     
+    \item \textbf{ Adding A Prior  } \\
+    \begin{enumerate}
+        \item % a
+        \begin{solution}
+        We have the MAP is given by 
+        $ \max \prod_{i=1}^n P(P_y, P_{\text{topic}} | (s_i, y_i)) $ where $(s_i,y_i)$ is a given instance, $y_i$ is sampled from $p_{\text{topic}}$ and $s_i$ is sampled from $p_y$. Further, $p_{\text{topic}} \sim \text{Dir}(1)$ and $p_y \sim \text{Dir}(\a)$. Note that the distribution $p_y$ is independent of $p_{\text{topic}}$. Thus, we can decompose the product as 
+        \begin{align}
+        &= \frac{P()}{} \\
+        &= \frac{P(P_{\text{topic}}) \prod_{i=1}^{k}{P_y} \prod_{i=1}^n P(y_i | P_{\text{topic}}) P(s_i | y_i, P_{y_i})}{P(y_i,s_i)} 
+        \end{align}
+        where $k$ is taken to be the cardinality of the set of topics. I believe in this question, we only consider two (knitting and quilting). Note that $P(y_i,s_i)$ is taken to be a constant, and does not effect the maximization. Now we can calculate 
+        \end{solution}
+        \item % b
+        \begin{solution}
+
+        \end{solution}
+
+        \item % c
+
+        \begin{solution}
+
+        \end{solution}
+
+        \item % d 
+        \begin{solution}
+
+        \end{solution}
+
+        \item %e
+        \begin{solution}
+
+        \end{solution}
+    
+    \end{enumerate}
+    \end{enumerate}
+
+\end{document}

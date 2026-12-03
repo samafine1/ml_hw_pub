@@ -1,0 +1,270 @@
+\documentclass[11pt]{article}
+\pagestyle{empty}
+
+\setlength{\topmargin}{-.75in}
+\setlength{\textheight}{9.2in}
+\setlength{\oddsidemargin}{-.25in}
+\setlength{\evensidemargin}{-.25in}
+\setlength{\textwidth}{6.75in}
+\setlength{\parskip}{4pt}
+
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amsthm}
+\usepackage{amssymb}
+\usepackage{latexsym}
+\usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{mathtools}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{tikz-cd}
+\usepackage{soul}
+\usepackage[makeroom]{cancel}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{setspace}
+\usepackage{dsfont}
+\renewcommand{\baselinestretch}{1.15} 
+\DeclarePairedDelimiter\ceil{\lceil}{\rceil}
+\DeclareMathOperator*{\argmin}{arg\,min} % thin space, limits underneath in displays
+
+\def\im{\mathrm{im}}
+\def\H{\mathbf{H}}
+\def\qbar{\overline{q}}
+\def\SO{\mathrm{SO}}
+\def\OO{\mathrm{O}}
+\def\ZZ{\mathrm{Z}}
+\def\C{\mathbb{C}}
+\def\E{\mathbb{E}}
+\def\R{\mathbb{R}}
+\def\Q{\mathbb{Q}}
+\def\Z{\mathbb{Z}}
+\def\N{\mathbb{N}}
+\def\F{\mathcal{F}}
+\def\D{\mathcal{D}}
+\def\RO{\mathrm{RO}}
+\def\vv{\mathbf{v}}
+\def\ra{\rightarrow}
+\let\biarrow\LLeftrightarrow
+\def\z{\zeta}
+\def\a{\alpha}
+\def\l{\lambda}
+\def\b{\beta}
+\def\t{\theta}
+\def\x{\times}
+\def\se{\subseteq}
+\def\stab{\text{stab}}
+\def\Nm{\text{Nm}}
+\def\cts{C^{0}}
+\def\End{\text{End}}
+\def\Cont{\text{Cont}}
+\def\dt{\frac{d}{dt}}
+\def\pa{\partial}
+\def\ra{\rightarrow}
+\def\Ra{\Rightarrow}
+\let\biarrow\Leftrightarrow
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\newcommand{\1}{\mathds{1}}
+\DeclareMathOperator{\Tr}{Tr}
+\newcommand{\mycomment}[1]{}
+\newcommand{\LL}{\mathcal{L}}
+\newcommand{\dydx}[2]{\frac{\partial{#1}}{\partial{#2}}}
+\def\dt{\frac{d}{dt}}
+\newcommand{\qit}{\Dot{q_i}}
+\newcommand{\qot}{\Dot{q}}
+\def\bij{\xrightarrow{\sim}}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+\theoremstyle{plain}
+\newtheorem{problem}{Problem}
+
+\theoremstyle{definition}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{definition}{Definition}[section]
+\newtheorem{claim}{Claim}[section]
+\newtheorem{question}{Question}[section]
+\newtheorem{recall}{Recall}[theorem]
+\newtheorem{observation}{Observation}[section]
+\newtheorem{example}{Example}[section]
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}{Proposition}[section]
+
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newenvironment{Proof}[1][\it{\\Proof}]{\textbf{#1. } }{$\square$}
+
+\theoremstyle{definition}
+
+
+\newenvironment{solution}[1][\it{\\Solution}]{\textbf{#1. } }{$\square$}
+
+\def\Out{\mathrm{Out}}
+\begin{document}
+
+\noindent TTIC 31020 \hfill Homework 9 - Written \\
+Sam Fine (\today)
+
+\hrulefill
+
+\begin{enumerate}[label=\Roman*.]
+    
+    %question 1
+    \item \textbf{ Back Propagation } \\
+    %1 
+    In this question, our goal is to consider neural networks which have either sigmoid or softmax activation units and calculate the gradients with respect to model parameters. \\
+    Consider a neural network architecture, which is represented by a directed acyclic graph $G(V,E).$ Each node has an output value associated with it, which are defined recursively as follows. \\
+    The nodes with no incoming edges are the input nodes $v_1.\dots,v_d$. Their values are given by the input $x \in \R^d$. In particular, we have $o[v_i] = x[i]$ for $i \in [d]$. For any other node $v \in V$, having computed output values of its parent nodes $\{ o[u] : (u,v) \in E \}$, the output value of $v$ is computed using either one of the two parametric functions below.
+    \begin{itemize}
+    
+        \item \textbf{Sigmoid activation.} We have parameters $w(u,v) \in \R$ for each edge $(u,v)$. Then
+        \begin{equation}
+            o[v] = \text{sigmoid}(\sum_{u:(u,v) \in E} w(u, v) o[u] ), \text{ and  sigmoid}(z) = \frac{1}{1+e^{-z}},
+        \end{equation}
+        where sigmoid $: \R \ra \R$ is a continuous differentiable function.
+        
+        \item \textbf{Softmax activation.} Let $k \coloneqq | \{ u : (u, v) \in E\} |$, i.e. $k$ is the number of parents of $v$. We have $k^2$ parameters $\{w(i,u,v) : i \in [k], (u,v) \in E \}$. The output of $v$ is then computed by
+        \begin{equation}
+            o[v] = \text{softmax}(\sum_{u:(u,v) \in E} w (1, u, v) o[u], \dots , \sum_{u:(u,v) \in E} w (k, u, v) o[u]).
+        \end{equation}
+        Here softmax $: \R^k \ra \R$ is defined as follows.
+        \begin{equation}
+            \text{softmax}(z_1, \dots, z_k) \coloneqq \frac{\sum_{i=1}^{k} z_i e^{z_i}}{\sum_{i=1}^{k} e^{z_i}}
+        \end{equation}
+        Finally, there is an output node $v_{\text{out}}$ with no outgoing edges whose output value is the final output $\hat{y} = o[v_{\text{out}}]$.
+    \end{itemize}
+ \begin{enumerate}
+    \item Calculate $\dydx{\hat{y}}{w}$ for any parameter $w$ in the system. In other words: for any node $v$, whose output is calculated using sigmoid activation, calculate $\dydx{\hat{y}}{w(u,v)}$. Similarly, for any $v$ whose value is calculated using softmax activation, calculate $\dydx{\hat{y}}{w(i,u,v)}$. You may define stimuli of different nodes recursively and provide your answer in terms of them.\\ %a
+    
+    \begin{solution}
+    Let us begin by calculating nodes which use sigmoid activation. First we will write out the full expression of the final node in terms of $w$, then use chain rule to decompose the partial derivative. We refer to sigmoid$(z)$ as $\sigma(z)$. 
+    \begin{align}
+        \hat{y} &= o[v_{\text{out}}] = \sigma(z) \\
+        z(w) &= \sum_{u:(u,v) \in E} w(u, v) o[u]
+    \end{align}
+    we let $z$ be parametrized only by $w$ and take $o[u]$ as a given coefficient, since we are allowed to define stimuli of different nodes recursively, so I will not further decompose $o[u]$. Therefore, by the chain rule we can express  $\dydx{\hat{y}}{w(i,u,v)}$ as
+    \begin{align}
+        \dydx{\hat{y}}{w(u,v)} = \dydx{\sigma(z(w))}{z(w)} \dydx{z(w)}{w(u, v)}
+    \end{align}
+    Now let's evaluate each term individually, before recombining them.
+    \begin{align}
+         \dydx{\sigma(z)}{z} &= \sigma(z)(1-\sigma(z)) = o[v](1-o[v]) \\
+         \dydx{z(w)}{w(u, v)} &= 
+    \end{align}
+    \end{solution}
+    
+    \item Now consider the special case of the layered graph with depth two. In particular, 
+    \begin{equation}
+        \hat{y}(x) = \text{softmax}(W^{(2)}\text{sigmoid}(W^{(1)}x)), \text{ where } W^{(1)} \in \R^{k \times d}, W^{(2)} \in \R^{k \times k}.
+    \end{equation}%b
+    Here sigmoid is applied to a vector entrywise. Moreover, consider the squared loss $\ell^{\text{sq}}(\hat{y},y) = \frac{1}{2}(\hat{y}-y)^2$. For an example $(x,y) \in (\R^d \times \R),$ compute
+    \begin{equation}
+        \nabla_{W^{(2)}}\ell^{\text{sq}}(\hat{y}(x),y) \text{ and } \nabla_{W^{(1)}}\ell^{\text{sq}}(\hat{y}(x),y).
+    \end{equation}
+    Simplify your answer so that the final expression is only in terms matrix/vector multiplications, without using summation notation (over indices).
+    \begin{solution}
+    
+    \end{solution}
+    \end{enumerate}
+
+
+    \item \textbf{ Multiclass and Structured Prediction  } \\
+    Consider a multi-class prediction problem over a (possibly very large) label set $\mathcal{Y}$, with cost sensitive error matrix $\Delta : \mathcal{Y} \times \mathcal{Y} \ra \R_+$, where for every pair of labels $\hat{y}, y, \Delta(\hat{y}, y)$ is the cost of predicting $\hat{y}$ when the correct label is $y$, and we always have $\forall_{y \in \mathcal{Y}}, \: \Delta(y, y) = 0$. You should think of $\mathcal{Y}$ as potentially extremely large, e.g. the set of all sentences or images. The task loss for a predictor $h : \mathcal{X \ra Y}$ is then given by:
+    \begin{equation}
+        \ell^{\Delta}(h, (x,y)) = \Delta (h(x),y)
+    \end{equation}
+    we consider an approach to multi-class prediction based on a joint feature map $\Psi : \mathcal{X} \times  \mathcal{Y} \ra \R^d$. A multi-class predictor $h_w :  \mathcal{X} \ra  \mathcal{Y}$ based on weights $w \in \R$ is then defined as 
+    \begin{equation}
+        h_w(x) = \argmax_{y \in \mathcal{Y}} \langle w, \Psi (x,y) \rangle.
+    \end{equation}
+    The $\Delta$-multiclass hinge loss of such a predictor is given by:
+    \begin{equation}
+        \ell^{\text{hinge}}(w, (x,y)) = \max_{y' \in \mathcal{Y}} ( \Delta(y', y) + \langle w, \Psi (x,y') \rangle - \langle w, \Psi (x,y) \rangle).
+    \end{equation}
+    For a training set $S$, we will refer to the empirical population task loss $L_S^{\Delta}(h)$ and empirical multi-class hinge loss $L_S^{\text{hinge}}(w)$. 
+    \begin{enumerate}
+        \item  First, let's verify that the multi-class hinge loss generalizes the binary hinge loss: Consider $\mathcal{Y} = \{\pm 1\}, \Delta(-1,+1) = \Delta(+1, -1) = 1$ and  $\Psi(x,y) = \frac{1}{2}y \phi(x)$, for some feature map $\phi: \mathcal{X} \ra \R^d$. Show that $h_w(x) =$ sign$(\langle \Tilde{w}, \phi (x) \rangle $ corresponds to standard linear classification, and $L_S^{\text{hinge}}(w)$ is exactly the standard binary hinge loss. % a
+
+        
+        \begin{solution}
+        Observe that given $h_w(x) = \argmax_{y \in \{\pm 1\}} \langle w, \frac{1}{2}y \phi(x) \rangle $ there are two cases to consider. Either $\langle w, \frac{1}{2}y \phi(x) \rangle > 0$, in which case $h_w(x) = +1$, or  $\langle w, \frac{1}{2}y \phi(x) \rangle < 0$, in which case $h_w(x) = -1$. Thus, $h_w(x) =$ sign$(\langle \Tilde{w}, \phi (x) \rangle $ yields standard linear classification. \\ 
+        For the binary case of multi-class loss prediction, note that 
+        \begin{equation}
+            \ell^{\text{hinge}}(w, (x,y)) = \max_{y' \in \mathcal{Y}} ( \Delta(y', y) + \langle w, \Psi (x,y') \rangle - \langle w, \Psi (x,y) \rangle)
+        \end{equation}
+        becomes 
+        \begin{equation}
+             \ell^{\text{hinge}}(w, (x,y)) = \max_{y' \in \{\pm 1\}} (\mathds{1}_{y' \neq y} + \frac{1}{2}y' \langle w, \phi(x) \rangle  - \frac{1}{2}y' \langle w, \phi(x) \rangle)
+        \end{equation}
+        Therefore, if $y \neq y'$ then the hinge loss simplifies to 
+        \begin{equation}
+            \max_{y' \in \{\pm 1\}} (1 - y \langle w, \phi(x) \rangle ) = 1 - yh_w(x)
+        \end{equation}
+        Likewise, if $y = y'$ then the hinge loss is just $0$. Therefore,  
+        \begin{equation}
+            \ell^{\text{hinge}}(w, (x,y)) = \max (1- y h(x))
+        \end{equation}
+        which is the binary loss.
+        \end{solution}
+
+        \item Next, let's study the multi-class hinge loss as a convex surrogate: % b
+        \begin{enumerate}
+            \item Prove that the multiclass hinge loss $L_S^{\text{hinge}}(w)$ is convex in $w$. 
+            \begin{solution}
+                In order for $L_S^{\text{hinge}}(w)$ to be convex in $w$, we must show that for all $t \in [0,1]$ and for all $u, v \in \R^d$, 
+                \begin{equation}
+                    L_S^{\text{hinge}}(tu + (1-t)v) \leq t L_S^{\text{hinge}}(u) + (1-t)L_S^{\text{hinge}}(v).
+                \end{equation}
+                To see this, we note that $\ell^{hinge}(t u + (1-t)v, (x,y))$ can be expanded to
+                \begin{align}
+                     &= \max_{y' \in \mathcal{Y}} (\Delta(y', y) + \langle t u + (1-t)v, \Psi(x, y') \rangle - \langle t u + (1-t)v , \Psi(x, y) \rangle)\\
+          &= \max_{y' \in \mathcal{Y}} ( t (\Delta(y', y) + \langle u, \Psi(x, y') \rangle + (1-t)(\Delta(y', y) + \langle v, \Psi(x, y') \rangle \\
+          &- \langle u, \Psi(x, y) \rangle) - \langle v, \Psi(x, y) \rangle))
+          \end{align}
+          since the maximum of two convex functions will also result in a convex function we have that $\ell^{hinge}(t u + (1-t)v, (x,y))$ is
+          \begin{align}
+             &\leq t \max_{y' \in \mathcal{Y}} (\Delta(y', y) + \langle u, \Psi(x, y') \rangle - \langle u, \Psi(x, y) \rangle) \\
+              &+ (1-t)\max_{y' \in \mathcal{Y}} (\Delta(y', y) + \langle v, \Psi(x, y') \rangle - \langle v, \Psi(x, y) \rangle)
+          \end{align}
+          which can be further simplified to $t \ell^{hinge}(u, (x,y)) + (1-t) \ell^{hinge}(v, (x,y))$.
+          We can now conclude that
+          \begin{align}
+              L_S^{\text{hinge}}(tu + (1-t)v) &= \frac{1}{|S|}\sum_{S} \ell^{hinge}(tu+(1-t)v, (x,y)) \\
+               &\leq t \frac{1}{|S|}\sum_{S} \ell^{hinge}(u) + \frac{(1-t)}{|S|}\sum_{S} \ell^{hinge}(v) \\
+              &= t L_S^{\text{hinge}}(u) + (1-t)L_S^{\text{hinge}}(v)
+          \end{align}
+            \end{solution}
+            
+            \item Prove that multiclass hinge loss upper bounds the task loss, i.e. $L_S^{\text{hinge}}(w) \geq L_S^{\Delta}(h_w)$.
+
+            \begin{solution}
+                Observe that for any $y \in \mathcal{Y}$ by $h_w(x)$ we have $\langle w, \Psi(x,h_w(x)) \rangle - \langle w, \Psi(x,y) \rangle$ is non-negative. Therefore, 
+            \begin{align}
+                \ell^{\Delta}(h_w,(x,y)) \leq \Delta(h_w(x),y) + \langle w, \Psi(x,h_w(x)) \rangle - \langle w, \Psi(x,y) \rangle \\
+                \leq \max_{y' \in \mathcal{Y}} (\Delta(y',y) + \langle w, \Psi(x,y') \rangle - \langle w, \Psi(x,y) \rangle )
+                \Rightarrow L_S^{\Delta} \leq L_S^{\text{hinge}}(w)
+            \end{align}
+            \end{solution}
+            
+            \item Prove that if there is a weight vector $w$ with zero task loss, $L_S^{\Delta}(h_w) = 0$, then there is some $\Tilde{w}$ with zero multi-class hinge loss, $L_S^{\text{hinge}}(\Tilde{w}) = 0$.
+
+            \begin{solution}
+                We want to find some $L_S^{\text{hinge}}(w) = 0$. If there exists $L_S^{\Delta}(h_w) = 0$, then $\Delta(h_w(x),y) = 0$ for all $(x,y) \in S$. Therefore, 
+            \end{solution}
+
+        \end{enumerate}
+        
+        \item  Calculate a subgradient of the multiclass hinge loss with respect to $w$. What is the computational complexity in terms of $d$ and $|\mathcal{Y}|$ of computing a subgradient? %c
+        
+        \begin{solution}
+            
+        \end{solution}
+    \end{enumerate}     
+
+    \end{enumerate}
+
+\end{document}
